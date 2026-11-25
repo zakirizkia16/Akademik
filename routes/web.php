@@ -23,6 +23,10 @@ use App\Http\Controllers\MahasiswaController;
 Route::get('/mahasiswa/tambah', [MahasiswaController::class, 'create']);
 Route::post('/mahasiswa', [MahasiswaController::class, 'store'])->middleware('throttle:pendaftaran');
 Route::get('/cek-nim', [MahasiswaController::class, 'cekNim'])->middleware('throttle:cek-nim');
+Route::get('/mahasiswa/{mahasiswa}/ubah', [MahasiswaController::class, 'edit']);
+Route::put('/mahasiswa/{mahasiswa}', [MahasiswaController::class, 'update']);
+Route::delete('/mahasiswa/{mahasiswa}', [MahasiswaController::class, 'destroy']);
+
 
 
 Route::get('/beranda', [App\Http\Controllers\AkademikController::class, 'beranda']);

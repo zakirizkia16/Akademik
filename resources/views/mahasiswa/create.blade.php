@@ -5,7 +5,6 @@
 @if ($errors->any())
 <x-alert tipe="bahaya">Ada {{ $errors->count() }} isian yang perlu diperbaiki.</x-alert>
 @endif
-
 <form class="formulir" method="POST" action="/mahasiswa">
     @csrf
     @include('mahasiswa._form')

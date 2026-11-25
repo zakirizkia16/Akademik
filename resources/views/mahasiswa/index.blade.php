@@ -29,6 +29,7 @@
             <th>Ketua Prodi</th>
             <th>Jumlah Matkul</th>
             <th>Rata-rata</th>
+            <th>Aksi</th>
         </tr>
     </thead>
     <tbody>
@@ -41,10 +42,20 @@
             <td>{{ $m->programStudi?->ketua_prodi ?? '-' }}</td>
             <td>{{ $m->matkuls_count }}</td>
             <td>{{ $m->rata_nilai !== null ? number_format($m->rata_nilai, 1) : '-' }}</td>
+            <td class="aksi">
+                <a href="/mahasiswa/{{ $m->nim }}/ubah">Ubah</a>
+                <form method="POST" action="/mahasiswa/{{ $m->nim }}" data-tanya="Hapus {{ $m->nama }}?" onsubmit="return confirm(this.dataset.tanya)">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="hapus">Hapus</button>
+                </form>
+            </td>
+
+
         </tr>
         @empty
         <tr>
-            <td colspan="7">Tidak ada mahasiswa yang cocok.</td>
+            <td colspan="8">Tidak ada mahasiswa yang cocok.</td>
         </tr>
         @endforelse
     </tbody>

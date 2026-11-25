@@ -18,7 +18,9 @@ return new class extends Migration
             $table->string('jabatan', 30)->default('anggota');
             $table->date('bergabung_pada');
             $table->timestamps();
-            $table->foreign('nim')->references('nim')->on('mahasiswas')->cascadeOnDelete();
+            $table->foreign('nim')->references('nim')->on('mahasiswas')
+            ->cascadeOnDelete()
+            ->cascadeOnUpdate();
             $table->unique(['nim', 'ukm_id']);
         });
     }

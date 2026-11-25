@@ -17,7 +17,8 @@ return new class extends Migration
             $table->unsignedTinyInteger('nilai')->nullable();
 
             $table->primary(['nim', 'kode_mk']);
-            $table->foreign('nim')->references('nim')->on('mahasiswas');
+            $table->foreign('nim')->references('nim')->on('mahasiswas')
+            ->cascadeOnUpdate();
             $table->foreign('kode_mk')->references('kode_mk')->on('mata_kuliahs');
         });
     }

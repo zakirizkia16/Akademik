@@ -7,13 +7,15 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Requests\StoreMahasiswaRequest;
 use Illuminate\Validation\Rule;
+use App\Http\Requests\UpdateMahasiswaRequest;
 
 class MahasiswaController extends Controller
 {
     public function create()
     {
         $prodis = DB::table('prodis')->orderBy('prodi')->pluck('prodi');
-        return view('mahasiswa.create', compact('prodis'));
+        $mahasiswa = new Mahasiswa();
+        return view('mahasiswa.create', compact('mahasiswa', 'prodis'));
     }
 
     public function store(StoreMahasiswaRequest $request)
@@ -46,5 +48,27 @@ class MahasiswaController extends Controller
             ->get();
 
         return view('cek-nim', compact('nim', 'urut', 'hasil'));
+    }
+
+    public function edit(Mahasiswa $mahasiswa)
+    {
+        $prodis = DB::table('prodis')->orderBy('prodi')->get();
+        return view('mahasiswa.edit', compact('mahasiswa', 'prodis'));
+    }
+
+    public function update(UpdateMahasiswaRequest $request, Mahasiswa $mahasiswa)
+    {
+        $mahasiswa->update($request->validated());
+
+        return redirect('/mahasiswa/' . $mahasiswa->nim)
+            ->with('sukses', "Data {$mahasiswa->nama} berhasil diperbarui.");
+    }
+
+    public function destroy(Mahasiswa $mahasiswa)
+    {
+        $mahasiswa->delete();
+
+        return redirect('/mahasiswa')
+            ->with('sukses', "Mahasiswa {$mahasiswa->nama} berhasil dihapus.");
     }
 }
