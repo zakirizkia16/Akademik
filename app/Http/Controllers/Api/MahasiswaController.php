@@ -5,23 +5,53 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreMahasiswaRequest;
 use App\Http\Requests\UpdateMahasiswaRequest;
+use App\Http\Requests\IndexMahasiswaRequest;
 use App\Http\Resources\MahasiswaResource;
+use App\Http\Resources\TranskripResource;
 use App\Models\Mahasiswa;
+
 
 class MahasiswaController extends Controller
 {
-    public function index()
-    {
-        $mahasiswas = Mahasiswa::with('programStudi')->orderBy('nim')->paginate(10);
+    // Relasi yang boleh diminta klien lewat ?include= (programStudi selalu ikut)
+    private const DAPAT_DISERTAKAN = ['krsPertama', 'matkuls'];
 
-        return MahasiswaResource::collection($mahasiswas);
+    public function index(IndexMahasiswaRequest $request)
+    {
+        $query = Mahasiswa::query()
+            ->with(['programStudi', ...$this->relasiDiminta($request)])
+            ->cari($request->q)
+            ->when($request->prodi, fn ($q, $kode) => $q->where('prodi', $kode))
+            ->when($request->angkatan, fn ($q, $tahun) => $q->where('angkatan', $tahun));
+
+        foreach (explode(',', $request->input('sort', 'nim')) as $kolom) {
+            $query->orderBy(
+                ltrim($kolom, '-'),
+                str_starts_with($kolom, '-') ? 'desc' : 'asc'
+            );
+        }
+
+        return MahasiswaResource::collection(
+            $query->paginate($request->integer('per_page', 10))->withQueryString()
+        );
     }
 
-    public function show(Mahasiswa $mahasiswa)
+    public function show(IndexMahasiswaRequest $request, Mahasiswa $mahasiswa)
     {
-        $mahasiswa->load(['programStudi', 'matkuls']);
+        $mahasiswa->load(['programStudi', ...$this->relasiDiminta($request)]);
 
         return new MahasiswaResource($mahasiswa);
+    }
+
+    // Nested resource: /api/v1/mahasiswa/{mahasiswa}/transkrip
+    public function transkrip(Mahasiswa $mahasiswa)
+    {
+        $mahasiswa->load('matkuls');
+
+        return TranskripResource::collection($mahasiswa->matkuls)->additional([
+            'mahasiswa' => ['nim' => $mahasiswa->nim, 'nama' => $mahasiswa->nama],
+            'ipk'       => $mahasiswa->ipk,
+        ]);
     }
 
     public function store(StoreMahasiswaRequest $request)
@@ -31,7 +61,7 @@ class MahasiswaController extends Controller
         return (new MahasiswaResource($mahasiswa->load('programStudi')))
             ->response()
             ->setStatusCode(201)
-            ->header('Location', url('/api/mahasiswa/' . $mahasiswa->nim));
+            ->header('Location', url('/api/v1/mahasiswa/' . $mahasiswa->nim));
     }
 
     public function update(UpdateMahasiswaRequest $request, Mahasiswa $mahasiswa)
@@ -45,6 +75,15 @@ class MahasiswaController extends Controller
     {
         $mahasiswa->delete();
 
-        return response()->noContent(); // 204: berhasil, tanpa isi body
+        return response()->noContent();
+    }
+
+    /** @return list<string> */
+    private function relasiDiminta(IndexMahasiswaRequest $request): array
+    {
+        $diminta = array_filter(explode(',', (string) $request->input('include')));
+
+        return array_values(array_intersect($diminta, self::DAPAT_DISERTAKAN));
     }
 }
+
