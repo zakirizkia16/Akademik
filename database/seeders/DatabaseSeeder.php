@@ -11,12 +11,13 @@ class DatabaseSeeder extends Seeder
         fake()->seed(2026); // hasil acak sama setiap dijalankan
 
         $this->call([
-        ProdiSeeder::class,
-        MahasiswaSeeder::class,
-        MataKuliahSeeder::class,
-        KrsSeeder::class,
-        AlatSeeder::class, 
-        UkmSeeder::class,
+            UserSeeder::class,
+            ProdiSeeder::class,
+            MahasiswaSeeder::class,
+            MataKuliahSeeder::class,
+            KrsSeeder::class,
+            AlatSeeder::class,
+            UkmSeeder::class,
         ]);
 
     }
