@@ -9,6 +9,7 @@ use App\Http\Requests\IndexMahasiswaRequest;
 use App\Http\Resources\MahasiswaResource;
 use App\Http\Resources\TranskripResource;
 use App\Models\Mahasiswa;
+use Illuminate\Support\Facades\Gate;
 
 
 class MahasiswaController extends Controller
@@ -56,6 +57,9 @@ class MahasiswaController extends Controller
 
     public function store(StoreMahasiswaRequest $request)
     {
+        // Policy create: periksa apakah user boleh menambah ke prodi tujuan
+        Gate::authorize('create', [Mahasiswa::class, (string) $request->validated('prodi')]);
+
         $mahasiswa = Mahasiswa::create($request->validated())->fresh();
 
         return (new MahasiswaResource($mahasiswa->load('programStudi')))
@@ -66,6 +70,9 @@ class MahasiswaController extends Controller
 
     public function update(UpdateMahasiswaRequest $request, Mahasiswa $mahasiswa)
     {
+        // Policy update: mahasiswa ini milik prodi user, dan prodi tujuannya juga prodi user
+        Gate::authorize('update', [$mahasiswa, (string) $request->validated('prodi')]);
+
         $mahasiswa->update($request->validated());
 
         return new MahasiswaResource($mahasiswa->load('programStudi'));
@@ -73,6 +80,8 @@ class MahasiswaController extends Controller
 
     public function destroy(Mahasiswa $mahasiswa)
     {
+        Gate::authorize('delete', $mahasiswa); // hanya admin
+
         $mahasiswa->delete();
 
         return response()->noContent();

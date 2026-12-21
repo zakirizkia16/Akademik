@@ -11,8 +11,8 @@ class DatabaseSeeder extends Seeder
         fake()->seed(2026); // hasil acak sama setiap dijalankan
 
         $this->call([
-            UserSeeder::class,
             ProdiSeeder::class,
+            UserSeeder::class, // sesudah ProdiSeeder karena user operator merujuk kode prodi
             MahasiswaSeeder::class,
             MataKuliahSeeder::class,
             KrsSeeder::class,

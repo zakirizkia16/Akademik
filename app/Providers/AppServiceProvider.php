@@ -2,10 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -32,6 +35,11 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('pendaftaran', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
         RateLimiter::for('cek-nim', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
+        // Gate: izin yang tidak terikat satu model. Hanya admin yang boleh melihat daftar user
+        Gate::define('kelola-user', fn (User $user) => $user->role === 'admin'
+            ? Response::allow()
+            : Response::deny('Hanya admin yang boleh melihat daftar user.'));
 
         Model::preventLazyLoading(! app()->isProduction());
         Paginator::defaultView('pagination::default');

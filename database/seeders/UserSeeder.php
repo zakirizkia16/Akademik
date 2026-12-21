@@ -10,7 +10,20 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         if (app()->environment(['local', 'testing'])) {
-            User::firstOrCreate(['email' => 'zaki@akademik.test'], ['name' => 'Zaki Rizkia', 'password' => 'rahasia123']);
+            // updateOrCreate: aman dijalankan ulang tanpa duplikasi email
+            User::updateOrCreate(['email' => 'zaki@akademik.test'], [
+                'name' => 'Zaki Rizkia',
+                'password' => 'rahasia123',
+                'role' => 'admin',
+                'prodi' => null,
+            ]);
+
+            User::updateOrCreate(['email' => 'operator.ti@akademik.test'], [
+                'name' => 'Operator TI',
+                'password' => 'rahasia123',
+                'role' => 'operator',
+                'prodi' => 'TI',
+            ]);
         }
     }
 }

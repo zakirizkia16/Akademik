@@ -17,22 +17,46 @@ class AuthController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
             'device_name' => ['required', 'string', 'max:100'],
+            'akses' => ['nullable', 'in:penuh,baca'],
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'password.required' => 'Password wajib diisi.',
+            'device_name.required' => 'device_name wajib diisi.',
+            'akses.in' => 'akses harus penuh atau baca.',
         ]);
+
         $user = User::where('email', $data['email'])->first();
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages(['email' => ['Email atau password salah.']]);
         }
 
+        // Token abilities: token akses baca tidak bisa menulis walaupun pemiliknya admin
+        $abilities = ($data['akses'] ?? 'penuh') === 'baca'
+            ? ['mahasiswa:baca']
+            : ['mahasiswa:baca', 'mahasiswa:tulis'];
+
+        $token = $user->createToken($data['device_name'], $abilities);
+
         return response()->json([
-            'token' => $user->createToken($data['device_name'])->plainTextToken,
+            'token' => $token->plainTextToken,
             'type' => 'Bearer',
-            'user' => $user->only('id', 'name', 'email'),
+            'abilities' => $abilities,
+            'user' => $user->only(['id', 'name', 'email', 'role']),
         ], 201);
     }
 
     public function me(Request $request): JsonResponse
     {
-        return response()->json(['data' => $request->user()->only('id', 'name', 'email')]);
+        $user = $request->user();
+
+        return response()->json([
+            'data' => [
+                ...$user->only(['id', 'name', 'email', 'role']),
+                'prodi' => $user->prodi,
+                'abilities' => $user->currentAccessToken()->abilities,
+            ],
+        ]);
     }
 
     public function logout(Request $request): JsonResponse
