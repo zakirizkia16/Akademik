@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Storage;
 
 class Mahasiswa extends Model
 {
@@ -17,7 +18,7 @@ class Mahasiswa extends Model
     public $incrementing = false;
     public $timestamps = false;
 
-    protected $fillable = ['nim', 'nama', 'angkatan', 'prodi']; 
+    protected $fillable = ['nim', 'nama', 'angkatan', 'prodi'];
 
     public function getRouteKeyName(): string
     {
@@ -94,5 +95,18 @@ class Mahasiswa extends Model
     protected function rangkapUkm(Builder $query): void
     {
         $query->has('ukm', '>=', 2);
+    }
+    
+    protected static function booted(): void
+    {
+        static::deleted(function (Mahasiswa $mahasiswa) {
+            if ($mahasiswa->foto) {
+                Storage::disk('public')->delete($mahasiswa->foto);
+            }
+
+            if ($mahasiswa->dokumen) {
+                Storage::delete($mahasiswa->dokumen);
+            }
+        });
     }
 }

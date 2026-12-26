@@ -43,4 +43,11 @@ class MahasiswaPolicy
     {
         return Response::deny('Hanya admin yang boleh menghapus mahasiswa.');
     }
+
+    public function viewDokumen(User $user, Mahasiswa $mahasiswa): Response
+    {
+        return $user->prodi === $mahasiswa->prodi
+            ? Response::allow()
+            : Response::deny('Kamu hanya boleh melihat dokumen mahasiswa prodi sendiri.');
+    }
 }

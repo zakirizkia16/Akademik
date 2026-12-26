@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\MahasiswaController;
 use App\Http\Controllers\Api\MataKuliahController;
+use App\Http\Controllers\Api\MediaMahasiswaController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +24,18 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
         Route::apiResource('mahasiswa', MahasiswaController::class)
             ->only(['store', 'update', 'destroy'])
             ->middleware('abilities:mahasiswa:tulis');
+
+                // Media mahasiswa (P14). Upload memakai POST karena PHP hanya membaca multipart/form-data pada POST
+        Route::post('mahasiswa/{mahasiswa}/foto', [MediaMahasiswaController::class, 'uploadFoto'])
+            ->middleware('abilities:mahasiswa:tulis');
+        Route::delete('mahasiswa/{mahasiswa}/foto', [MediaMahasiswaController::class, 'hapusFoto'])
+            ->middleware('abilities:mahasiswa:tulis');
+        Route::post('mahasiswa/{mahasiswa}/dokumen', [MediaMahasiswaController::class, 'uploadDokumen'])
+            ->middleware('abilities:mahasiswa:tulis');
+
+        // Download dokumen private: cukup token sah (token baca juga bisa), lalu diperiksa policy viewDokumen
+        Route::get('mahasiswa/{mahasiswa}/dokumen', [MediaMahasiswaController::class, 'downloadDokumen']);
+
     });
     Route::get('mahasiswa/{mahasiswa}/transkrip', [MahasiswaController::class, 'transkrip']);
 });
